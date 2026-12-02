@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { getAdminPortfolio } from "@/lib/admin-portfolio";
 import PortfolioCategoryManager from "@/components/admin/PortfolioCategoryManager";
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 
 type AdminPortfolioPageProps = {
   searchParams: Promise<{
@@ -61,9 +62,13 @@ export default async function AdminPortfolioPage({
               ← Back to Dashboard
             </Link>
 
-            <h1 className="mt-4 font-ethnocentric text-xl text-[#F0CA77] sm:text-2xl">
-              Portfolio Management
-            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <h1 className="font-ethnocentric text-xl text-[#F0CA77] sm:text-2xl">
+                Portfolio Management
+              </h1>
+
+              <AdminHelpTooltip text="Manage the categories and projects displayed in the public Portfolio section. You can create, edit, reorder, publish, unpublish, and delete portfolio content." />
+            </div>
 
             <p className="mt-3 text-sm text-[#C5BFD0]">
               Manage your categories, projects, images, and published content.
@@ -130,15 +135,23 @@ export default async function AdminPortfolioPage({
 
         {/* Portfolio Overview */}
         <section className="mt-10">
-          <h2 className="mb-5 font-ethnocentric text-sm text-[#FFFDF8]">
-            Portfolio Overview
-          </h2>
+          <div className="mb-5 flex items-center gap-2">
+            <h2 className="font-ethnocentric text-sm text-[#FFFDF8]">
+              Portfolio Overview
+            </h2>
+
+            <AdminHelpTooltip text="A summary of your portfolio categories, projects, and unpublished content. These figures update based on the current records in your database." />
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Total Categories
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Total Categories
+                </p>
+
+                <AdminHelpTooltip text="The total number of portfolio categories, including both published and unpublished categories." />
+              </div>
 
               <p className="mt-3 font-ethnocentric text-3xl text-[#FFFDF8]">
                 {categories.length}
@@ -150,9 +163,13 @@ export default async function AdminPortfolioPage({
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Total Projects
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Total Projects
+                </p>
+
+                <AdminHelpTooltip text="The total number of individual portfolio projects across all categories, including published and draft projects." />
+              </div>
 
               <p className="mt-3 font-ethnocentric text-3xl text-[#F0CA77]">
                 {projects.length}
@@ -164,9 +181,13 @@ export default async function AdminPortfolioPage({
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Draft Projects
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Draft Projects
+                </p>
+
+                <AdminHelpTooltip text="Counts every unpublished portfolio project and every unpublished category. A category counts as one draft even if it contains no projects." />
+              </div>
 
               <p className="mt-3 font-ethnocentric text-3xl text-[#DE8A61]">
                 {draftCount}

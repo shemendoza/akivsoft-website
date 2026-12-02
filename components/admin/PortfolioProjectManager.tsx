@@ -1,9 +1,20 @@
 
 "use client";
 
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
+import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
+import PortfolioProjectForm from "@/components/admin/PortfolioProjectForm";
+
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Eye, EyeOff, Maximize2, Minimize2, Trash2 } from "lucide-react";
+
+import {
+  Eye,
+  EyeOff,
+  Maximize2,
+  Minimize2,
+  Trash2,
+} from "lucide-react";
 
 import {
   DndContext,
@@ -31,9 +42,6 @@ import {
   deletePortfolioProject,
   reorderPortfolioProjects,
 } from "@/app/akiv-base/admin/portfolio/actions";
-
-import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
-import PortfolioProjectForm from "@/components/admin/PortfolioProjectForm";
 
 import type {
   PortfolioCategoryRecord,
@@ -73,6 +81,7 @@ type EditingProject = {
   title: string;
   category_id: string;
   short_description: string;
+  image_url: string | null;
 };
 
 type PortfolioProjectManagerProps = {
@@ -117,7 +126,11 @@ const GENRE_OPTIONS = [
   "Other",
 ] as const;
 
-const PLATFORM_OPTIONS = ["Mobile", "PC/Desktop", "Web"] as const;
+const PLATFORM_OPTIONS = [
+  "Mobile",
+  "PC/Desktop",
+  "Web",
+] as const;
 
 const DISPLAY_ICON_OPTIONS = [
   { value: "Gamepad2", label: "Gamepad2 — Gaming" },
@@ -234,13 +247,33 @@ const DEFAULT_CONTENT: ProjectContent = {
   },
 };
 
+/* Match the Add Project form styling. */
 const inputClass =
-  "w-full rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none transition placeholder:text-[#77738B] focus:border-[#F0CA77]";
-
-const labelClass = "mb-2 block text-sm text-[#C5BFD0]";
+  "w-full rounded-xl border border-white/10 bg-[#0D1023] px-4 py-3 text-sm text-[#FFFDF8] outline-none transition placeholder:text-[#77738B] focus:border-[#F0CA77]";
 
 const sectionClass =
   "space-y-5 rounded-xl border border-white/10 bg-[#0D1023]/50 p-5";
+
+const checkboxClass =
+  "h-4 w-4 shrink-0 accent-[#DE8A61]";
+
+function HelpLabel({
+  children,
+  text,
+}: {
+  children: ReactNode;
+  text: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center gap-2">
+      <span className="text-sm text-[#FFFDF8]">
+        {children}
+      </span>
+
+      <AdminHelpTooltip text={text} />
+    </div>
+  );
+}
 
 function splitLines(value: string) {
   return value
@@ -255,7 +288,9 @@ function stringValue(value: unknown, fallback = "") {
 
 function stringArray(value: unknown): string[] {
   return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
+    ? value.filter(
+        (item): item is string => typeof item === "string"
+      )
     : [];
 }
 
@@ -271,7 +306,9 @@ function slugify(value: string) {
 
 function normalizeContent(value: unknown): ProjectContent {
   const source =
-    value && typeof value === "object" && !Array.isArray(value)
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value)
       ? (value as Record<string, unknown>)
       : {};
 
@@ -297,7 +334,9 @@ function normalizeContent(value: unknown): ProjectContent {
       const rawIcon = stringValue(feature.icon);
 
       return {
-        icon: LEGACY_FEATURE_ICON_MAP[rawIcon] ?? (rawIcon || "✨"),
+        icon:
+          LEGACY_FEATURE_ICON_MAP[rawIcon] ??
+          (rawIcon || "✨"),
         title: stringValue(feature.title),
         description: stringValue(feature.description),
       };
@@ -320,7 +359,10 @@ function normalizeContent(value: unknown): ProjectContent {
       DEFAULT_CONTENT.availability
     ),
     icon: stringValue(source.icon, DEFAULT_CONTENT.icon),
-    gradient: stringValue(source.gradient, DEFAULT_CONTENT.gradient),
+    gradient: stringValue(
+      source.gradient,
+      DEFAULT_CONTENT.gradient
+    ),
     closing: {
       prompt: stringValue(rawClosing.prompt),
       subline: stringValue(rawClosing.subline),
@@ -403,11 +445,12 @@ export default function PortfolioProjectManager({
   const [editingProject, setEditingProject] =
     useState<EditingProject | null>(null);
 
-  const [collapsedProjectIds, setCollapsedProjectIds] = useState<Set<string>>(
-    () => new Set()
-  );
+  const [collapsedProjectIds, setCollapsedProjectIds] =
+    useState<Set<string>>(() => new Set());
 
-  const [content, setContent] = useState<ProjectContent>(DEFAULT_CONTENT);
+  const [content, setContent] =
+    useState<ProjectContent>(DEFAULT_CONTENT);
+
   const [advancedMode, setAdvancedMode] = useState(false);
   const [advancedJson, setAdvancedJson] = useState("");
   const [jsonError, setJsonError] = useState("");
@@ -428,7 +471,10 @@ export default function PortfolioProjectManager({
   }, [projects]);
 
   const detailsByProject = new Map(
-    details.map((detail) => [detail.project_id, detail.content])
+    details.map((detail) => [
+      detail.project_id,
+      detail.content,
+    ])
   );
 
   function toggleCollapsed(projectId: string) {
@@ -456,27 +502,23 @@ export default function PortfolioProjectManager({
       detailsByProject.get(project.id) ?? {}
     );
 
+    const generatedContent = {
+      ...projectContent,
+      detailsId: `${slugify(project.title)}-details`,
+    };
+
     setEditingProject({
       id: project.id,
       title: project.title,
       category_id: project.category_id,
       short_description: project.short_description,
+      image_url: project.image_url ?? null,
     });
 
-    setContent({
-      ...projectContent,
-      detailsId: `${slugify(project.title)}-details`,
-    });
+    setContent(generatedContent);
 
     setAdvancedJson(
-      JSON.stringify(
-        {
-          ...projectContent,
-          detailsId: `${slugify(project.title)}-details`,
-        },
-        null,
-        2
-      )
+      JSON.stringify(generatedContent, null, 2)
     );
 
     setAdvancedMode(false);
@@ -497,10 +539,14 @@ export default function PortfolioProjectManager({
     setEditingProject((current) => {
       if (!current) return current;
 
-      const updated = { ...current, [field]: value };
+      const updated = {
+        ...current,
+        [field]: value,
+      };
 
       if (field === "title") {
-        const generatedDetailsId = `${slugify(value)}-details`;
+        const generatedDetailsId =
+          `${slugify(value)}-details`;
 
         setContent((currentContent) => ({
           ...currentContent,
@@ -516,7 +562,10 @@ export default function PortfolioProjectManager({
     key: K,
     value: ProjectContent[K]
   ) {
-    setContent((current) => ({ ...current, [key]: value }));
+    setContent((current) => ({
+      ...current,
+      [key]: value,
+    }));
   }
 
   function updateClosing(
@@ -539,10 +588,11 @@ export default function PortfolioProjectManager({
   ) {
     setContent((current) => ({
       ...current,
-      features: current.features.map((feature, featureIndex) =>
-        featureIndex === index
-          ? { ...feature, [key]: value }
-          : feature
+      features: current.features.map(
+        (feature, featureIndex) =>
+          featureIndex === index
+            ? { ...feature, [key]: value }
+            : feature
       ),
     }));
   }
@@ -568,7 +618,11 @@ export default function PortfolioProjectManager({
       ...current,
       features: [
         ...current.features,
-        { icon: "✨", title: "", description: "" },
+        {
+          icon: "✨",
+          title: "",
+          description: "",
+        },
       ],
     }));
   }
@@ -591,6 +645,7 @@ export default function PortfolioProjectManager({
   function returnToVisualEditor() {
     try {
       const parsed = JSON.parse(advancedJson);
+
       setContent(normalizeContent(parsed));
       setAdvancedMode(false);
       setJsonError("");
@@ -609,14 +664,20 @@ export default function PortfolioProjectManager({
       setJsonError("");
     } catch {
       event.preventDefault();
-      setJsonError("Please correct the JSON syntax before saving.");
+      setJsonError(
+        "Please correct the JSON syntax before saving."
+      );
     }
   }
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
-    if (!over || active.id === over.id || isReordering) {
+    if (
+      !over ||
+      active.id === over.id ||
+      isReordering
+    ) {
       return;
     }
 
@@ -723,6 +784,7 @@ export default function PortfolioProjectManager({
                   aria-hidden="true"
                 />
               )}
+
               {isCollapsed ? "Maximize" : "Minimize"}
             </button>
 
@@ -730,19 +792,26 @@ export default function PortfolioProjectManager({
               type="button"
               onClick={() => startEditing(project)}
               disabled={
-  editingProject !== null &&
-  editingProject.id !== project.id
-}
+                editingProject !== null &&
+                editingProject.id !== project.id
+              }
               className="rounded-lg border border-white/15 px-3 py-2 text-xs text-[#FFFDF8] transition hover:border-white/40 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span aria-hidden="true" className="mr-1.5">
                 ✎
               </span>
-              {editingProject?.id === project.id ? "Editing" : "Edit"}
+
+              {editingProject?.id === project.id
+                ? "Editing"
+                : "Edit"}
             </button>
 
             <form action={togglePortfolioProjectPublished}>
-              <input type="hidden" name="id" value={project.id} />
+              <input
+                type="hidden"
+                name="id"
+                value={project.id}
+              />
 
               <input
                 type="hidden"
@@ -756,19 +825,19 @@ export default function PortfolioProjectManager({
                     ? "Unpublishing..."
                     : "Publishing..."
                 }
-               className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-[#FFFDF8] transition hover:border-white/40 hover:text-[#FFFDF8] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {project.is_published ? (
-                    <>
-                      <EyeOff size={13} />
-                      Unpublish
-                    </>
-                  ) : (
-                    <>
-                      <Eye size={13} />
-                      Publish
-                    </>
-                  )}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-[#FFFDF8] transition hover:border-white/40 hover:text-[#FFFDF8] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {project.is_published ? (
+                  <>
+                    <EyeOff size={13} />
+                    Unpublish
+                  </>
+                ) : (
+                  <>
+                    <Eye size={13} />
+                    Publish
+                  </>
+                )}
               </PendingSubmitButton>
             </form>
 
@@ -784,7 +853,11 @@ export default function PortfolioProjectManager({
                 }
               }}
             >
-              <input type="hidden" name="id" value={project.id} />
+              <input
+                type="hidden"
+                name="id"
+                value={project.id}
+              />
 
               <PendingSubmitButton
                 pendingText="Deleting..."
@@ -805,7 +878,11 @@ export default function PortfolioProjectManager({
             <div className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#15162D] via-[#0D1023] to-[#1B1A35] sm:w-36">
               <img
                 src={project.image_url || "/images/a-logo.png"}
-                alt={project.image_url ? project.title : "AKIVSOFT logo"}
+                alt={
+                  project.image_url
+                    ? project.title
+                    : "AKIVSOFT logo"
+                }
                 onError={(event) => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = "/images/a-logo.png";
@@ -827,6 +904,7 @@ export default function PortfolioProjectManager({
 
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#DE8A61]">
                 <span>/{project.slug}</span>
+
                 <span>
                   {project.image_url
                     ? "Image uploaded"
@@ -843,7 +921,10 @@ export default function PortfolioProjectManager({
   function renderEditor() {
     if (!editingProject) return null;
 
-    const selectedSecondaryGenres = new Set(content.secondaryGenres);
+    const selectedSecondaryGenres = new Set(
+      content.secondaryGenres
+    );
+
     const selectedPlatforms = new Set(content.platforms);
 
     const availableGenres = [
@@ -880,9 +961,13 @@ export default function PortfolioProjectManager({
       <form
         action={updatePortfolioProject}
         onSubmit={validateForm}
-        className="mt-4 space-y-6 rounded-2xl border border-[#F0CA77]/20 bg-[#15162D]/90 p-5 backdrop-blur-xl sm:p-7"
+        className="mt-4 space-y-8 rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl sm:p-8"
       >
-        <input type="hidden" name="id" value={editingProject.id} />
+        <input
+          type="hidden"
+          name="id"
+          value={editingProject.id}
+        />
 
         <input
           type="hidden"
@@ -900,6 +985,7 @@ export default function PortfolioProjectManager({
           }
         />
 
+        {/* Form heading */}
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h3 className="font-ethnocentric text-sm text-[#F0CA77]">
@@ -907,7 +993,7 @@ export default function PortfolioProjectManager({
             </h3>
 
             <p className="mt-2 text-sm text-[#C5BFD0]">
-              Editing: {editingProject.title}
+              Update the project information and portfolio display content.
             </p>
           </div>
 
@@ -923,6 +1009,7 @@ export default function PortfolioProjectManager({
           </button>
         </div>
 
+        {/* BASIC INFORMATION */}
         <section className={sectionClass}>
           <div>
             <h4 className="font-semibold text-[#F0CA77]">
@@ -936,68 +1023,92 @@ export default function PortfolioProjectManager({
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <label>
-              <span className={labelClass}>Project Title *</span>
+            <label className="block">
+              <HelpLabel text="The public-facing project name. Changing this also updates the project's URL slug and automatically generated Details ID.">
+                Project Title *
+              </HelpLabel>
 
               <input
                 required
                 name="title"
                 value={editingProject.title}
                 onChange={(event) =>
-                  updateProjectField("title", event.target.value)
+                  updateProjectField(
+                    "title",
+                    event.target.value
+                  )
                 }
+                placeholder="Enter the project title"
                 className={inputClass}
               />
-
-              <span className="mt-2 block text-xs text-[#8F8AA3]">
-                URL slug: {slugify(editingProject.title) || "—"}
-              </span>
             </label>
 
             <div>
-              <span className={labelClass}>Portfolio Category</span>
-
-              <div className={`${inputClass} flex items-center`}>
-                {category.name}
-              </div>
-            </div>
-
-            <label>
-              <span className={labelClass}>Replace Project Image</span>
+              <HelpLabel text="Upload a new project image to replace the current one. Accepted formats are JPEG, PNG, and WebP, with a maximum file size of 10 MB. Leave this empty to keep the existing image.">
+                Project Image
+              </HelpLabel>
 
               <input
                 type="file"
                 name="image"
                 accept="image/jpeg,image/png,image/webp"
-                className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-2.5 text-xs text-[#C5BFD0] file:mr-3 file:rounded-lg file:border-0 file:bg-[#3B4895] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
+                className="w-full rounded-xl border border-white/10 bg-[#0D1023] px-3 py-2.5 text-xs text-[#C5BFD0] file:mr-3 file:rounded-lg file:border-0 file:bg-[#3B4895] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
               />
 
               <p className="mt-2 text-xs text-[#8F8AA3]">
-                JPEG, PNG, or WebP. Maximum 10 MB.
+                JPEG, PNG, or WebP. Maximum 10 MB. Leave empty to keep the current image.
               </p>
 
-              <label className="mt-4 flex items-start gap-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3">
-                <input
-                  type="checkbox"
-                  name="remove_image"
-                  value="true"
-                  className="mt-1 accent-[#DE8A61]"
-                />
+              {editingProject.image_url && (
+                <div className="mt-4 flex items-center gap-3 rounded-xl border border-white/10 bg-[#15162D]/70 p-3">
+                  <div className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#0D1023]">
+                    <img
+                      src={editingProject.image_url}
+                      alt={`${editingProject.title} current project image`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
 
-                <span>
-                  <span className="block text-xs text-red-300">
-                    Remove current project image
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-[#FFFDF8]">
+                      Current Project Image
+                    </p>
+
+                    <p className="mt-1 text-xs text-[#8F8AA3]">
+                      Upload a replacement or select the removal option below.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 rounded-xl border border-red-400/20 bg-red-400/5 p-3">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    name="remove_image"
+                    value="true"
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#DE8A61]"
+                  />
+
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-red-300">
+                      Remove Current Project Image
+
+                      <AdminHelpTooltip text="Select this to remove the currently stored project image. If you also upload a replacement image, the replacement will be used instead." />
+                    </span>
+
+                    <span className="mt-1 block text-xs leading-relaxed text-[#C5BFD0]">
+                      Removes the existing image unless you upload a replacement.
+                    </span>
                   </span>
+                </label>
+              </div>
+            </div>
 
-                  <span className="mt-1 block text-xs text-[#C5BFD0]">
-                    Removes the existing image unless you upload a replacement.
-                  </span>
-                </span>
-              </label>
-            </label>
-
-            <label className="sm:col-span-2">
-              <span className={labelClass}>Short Description *</span>
+            <label className="block sm:col-span-2">
+              <HelpLabel text="A concise introduction to the project. This text appears on the portfolio project card, so keep it clear and descriptive.">
+                Short Description *
+              </HelpLabel>
 
               <textarea
                 required
@@ -1010,6 +1121,7 @@ export default function PortfolioProjectManager({
                     event.target.value
                   )
                 }
+                placeholder="Write a short introduction to this project."
                 className={`${inputClass} resize-y leading-relaxed`}
               />
             </label>
@@ -1018,6 +1130,7 @@ export default function PortfolioProjectManager({
 
         {!advancedMode ? (
           <>
+            {/* PORTFOLIO DISPLAY CONTENT */}
             <section className={sectionClass}>
               <div>
                 <h4 className="font-semibold text-[#F0CA77]">
@@ -1025,53 +1138,52 @@ export default function PortfolioProjectManager({
                 </h4>
 
                 <p className="mt-1 text-xs text-[#8F8AA3]">
-                  Content displayed in the project carousel and project details.
+                  Manage the content displayed in the project carousel and project details.
                 </p>
               </div>
 
+              {/* Label, tagline, genre and availability */}
               <div className="grid gap-5 sm:grid-cols-2">
-                <label>
-                  <span className={labelClass}>Project Label</span>
+                <label className="block">
+                  <HelpLabel text="The category-style label displayed with the project in its detailed portfolio presentation. For example: Game Development, Web Development, or Mobile Application.">
+                    Project Label
+                  </HelpLabel>
 
                   <input
                     value={content.category}
                     onChange={(event) =>
-                      updateContent("category", event.target.value)
+                      updateContent(
+                        "category",
+                        event.target.value
+                      )
                     }
                     placeholder="e.g. Game Development"
                     className={inputClass}
                   />
                 </label>
 
-                <label>
-                  <span className={labelClass}>Tagline</span>
+                <label className="block">
+                  <HelpLabel text="A short, memorable phrase that communicates the project's identity or main idea.">
+                    Tagline
+                  </HelpLabel>
 
                   <input
                     value={content.tagline}
                     onChange={(event) =>
-                      updateContent("tagline", event.target.value)
+                      updateContent(
+                        "tagline",
+                        event.target.value
+                      )
                     }
                     placeholder="A short, memorable phrase."
                     className={inputClass}
                   />
                 </label>
 
-                <label>
-                  <span className={labelClass}>Details ID</span>
-
-                  <input
-                    readOnly
-                    value={`${slugify(editingProject.title)}-details`}
-                    className={`${inputClass} cursor-not-allowed opacity-70`}
-                  />
-
-                  <span className="mt-2 block text-xs text-[#8F8AA3]">
-                    Automatically generated from the project title.
-                  </span>
-                </label>
-
-                <label>
-                  <span className={labelClass}>Primary Genre</span>
+                <label className="block">
+                  <HelpLabel text="Choose the primary genre or type that best describes this project. This should be its main classification.">
+                    Primary Genre
+                  </HelpLabel>
 
                   <select
                     value={content.genre}
@@ -1080,7 +1192,9 @@ export default function PortfolioProjectManager({
                     }
                     className={inputClass}
                   >
-                    <option value="">Select a primary genre</option>
+                    <option value="">
+                      Select a primary genre
+                    </option>
 
                     {availableGenres.map((genre) => (
                       <option key={genre} value={genre}>
@@ -1090,52 +1204,42 @@ export default function PortfolioProjectManager({
                   </select>
                 </label>
 
-                <label>
-                  <span className={labelClass}>Availability</span>
+                <label className="block">
+                  <HelpLabel text="Indicates the project's current development or release status. Choose the option that accurately reflects its availability.">
+                    Availability
+                  </HelpLabel>
 
                   <select
                     value={content.availability}
                     onChange={(event) =>
-                      updateContent("availability", event.target.value)
+                      updateContent(
+                        "availability",
+                        event.target.value
+                      )
                     }
                     className={inputClass}
                   >
-                    <option value="Coming Soon">Coming Soon</option>
-                    <option value="Available Now">Available Now</option>
-                    <option value="In Development">In Development</option>
-                    <option value="On Hold">On Hold</option>
-                  </select>
-                </label>
-
-                <label>
-                  <span className={labelClass}>Display Icon</span>
-
-                  <select
-                    value={content.icon}
-                    onChange={(event) =>
-                      updateContent("icon", event.target.value)
-                    }
-                    className={inputClass}
-                  >
-                    {!DISPLAY_ICON_OPTIONS.some(
-                      (option) => option.value === content.icon
-                    ) && (
-                      <option value={content.icon}>
-                        Current: {content.icon}
-                      </option>
-                    )}
-
-                    {DISPLAY_ICON_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
+                    <option value="Coming Soon">
+                      Coming Soon
+                    </option>
+                    <option value="Available Now">
+                      Available Now
+                    </option>
+                    <option value="In Development">
+                      In Development
+                    </option>
+                    <option value="On Hold">
+                      On Hold
+                    </option>
                   </select>
                 </label>
               </div>
 
+              {/* Project description */}
               <div>
-                <label className={labelClass}>Project Description</label>
+                <HelpLabel text="Write the detailed project overview. Each separate line becomes its own paragraph in the project details section.">
+                  Project Description
+                </HelpLabel>
 
                 <textarea
                   rows={6}
@@ -1157,11 +1261,14 @@ export default function PortfolioProjectManager({
                 </p>
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <span className={labelClass}>Secondary Genres</span>
+              {/* Secondary genres */}
+              <div>
+                <HelpLabel text="Select every additional genre that describes the project besides its primary genre. You can select multiple options.">
+                  Secondary Genres
+                </HelpLabel>
 
-                  <div className="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-lg border border-white/10 bg-[#15162D] p-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-white/10 bg-[#15162D]/70 p-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {availableSecondaryGenres.map((genre) => (
                       <label
                         key={genre}
@@ -1171,51 +1278,67 @@ export default function PortfolioProjectManager({
                           type="checkbox"
                           checked={selectedSecondaryGenres.has(genre)}
                           onChange={() =>
-                            toggleStringSelection("secondaryGenres", genre)
+                            toggleStringSelection(
+                              "secondaryGenres",
+                              genre
+                            )
                           }
-                          className="accent-[#DE8A61]"
+                          className={checkboxClass}
                         />
-                        {genre}
+
+                        <span>{genre}</span>
                       </label>
                     ))}
                   </div>
-
-                  <p className="mt-2 text-xs text-[#8F8AA3]">
-                    Select all genres that also describe this project.
-                  </p>
                 </div>
 
-                <div>
-                  <span className={labelClass}>Platforms</span>
+                <p className="mt-2 text-xs text-[#8F8AA3]">
+                  Select all genres that also describe this project.
+                </p>
+              </div>
 
-                  <div className="space-y-3 rounded-lg border border-white/10 bg-[#15162D] p-4">
+              {/* Platforms */}
+              <div>
+                <HelpLabel text="Select every platform on which this project is supported or intended to run. You can select multiple platforms.">
+                  Platforms
+                </HelpLabel>
+
+                <div className="rounded-xl border border-white/10 bg-[#15162D]/70 p-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {availablePlatforms.map((platform) => (
                       <label
                         key={platform}
-                        className="flex cursor-pointer items-center gap-3 text-sm text-[#C5BFD0]"
+                        className="flex cursor-pointer items-center gap-2 text-sm text-[#C5BFD0]"
                       >
                         <input
                           type="checkbox"
                           checked={selectedPlatforms.has(platform)}
                           onChange={() =>
-                            toggleStringSelection("platforms", platform)
+                            toggleStringSelection(
+                              "platforms",
+                              platform
+                            )
                           }
-                          className="h-4 w-4 accent-[#DE8A61]"
+                          className={checkboxClass}
                         />
-                        {platform}
+
+                        <span>{platform}</span>
                       </label>
                     ))}
                   </div>
-
-                  <p className="mt-2 text-xs text-[#8F8AA3]">
-                    Select every platform supported by this project.
-                  </p>
                 </div>
 
-                <label className="sm:col-span-2">
-                  <span className={labelClass}>
+                <p className="mt-2 text-xs text-[#8F8AA3]">
+                  Select every platform supported by this project.
+                </p>
+              </div>
+
+              {/* Technologies and display icon */}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <HelpLabel text="List the engines, frameworks, programming languages, libraries, and tools used to build the project. Enter one technology per line.">
                     Built With / Technologies
-                  </span>
+                  </HelpLabel>
 
                   <textarea
                     rows={3}
@@ -1230,9 +1353,41 @@ export default function PortfolioProjectManager({
                     className={`${inputClass} resize-y`}
                   />
                 </label>
+
+                <label className="block">
+                  <HelpLabel text="Choose the icon that visually represents the project's type or purpose.">
+                    Display Icon
+                  </HelpLabel>
+
+                  <select
+                    value={content.icon}
+                    onChange={(event) =>
+                      updateContent("icon", event.target.value)
+                    }
+                    className={inputClass}
+                  >
+                    {!DISPLAY_ICON_OPTIONS.some(
+                      (option) => option.value === content.icon
+                    ) && (
+                      <option value={content.icon}>
+                        Current: {content.icon}
+                      </option>
+                    )}
+
+                    {DISPLAY_ICON_OPTIONS.map((option) => (
+                      <option
+                        key={option.value}
+                        value={option.value}
+                      >
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
             </section>
 
+            {/* PROJECT FEATURES */}
             <section className={sectionClass}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -1248,7 +1403,7 @@ export default function PortfolioProjectManager({
                 <button
                   type="button"
                   onClick={addFeature}
-                  className="rounded-lg border border-[#F0CA77]/30 px-4 py-2 text-xs font-semibold text-[#F0CA77] transition hover:bg-[#F0CA77]/10"
+                  className="self-start rounded-lg border border-[#F0CA77]/30 px-4 py-2 text-xs font-semibold text-[#F0CA77] transition hover:bg-[#F0CA77]/10"
                 >
                   <span aria-hidden="true" className="mr-1.5">
                     +
@@ -1286,13 +1441,19 @@ export default function PortfolioProjectManager({
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <label>
-                      <span className={labelClass}>Feature Icon</span>
+                    <label className="block">
+                      <HelpLabel text="Choose an emoji that visually represents this feature. Select an icon that helps visitors understand the feature at a glance.">
+                        Feature Icon
+                      </HelpLabel>
 
                       <select
                         value={feature.icon || "✨"}
                         onChange={(event) =>
-                          updateFeature(index, "icon", event.target.value)
+                          updateFeature(
+                            index,
+                            "icon",
+                            event.target.value
+                          )
                         }
                         className={inputClass}
                       >
@@ -1305,30 +1466,39 @@ export default function PortfolioProjectManager({
                         )}
 
                         {FEATURE_ICON_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
+                          <option
+                            key={option.value}
+                            value={option.value}
+                          >
                             {option.label}
                           </option>
                         ))}
                       </select>
                     </label>
 
-                    <label>
-                      <span className={labelClass}>Feature Title</span>
+                    <label className="block">
+                      <HelpLabel text="Enter a short title that clearly identifies this individual project feature.">
+                        Feature Title
+                      </HelpLabel>
 
                       <input
                         value={feature.title}
                         onChange={(event) =>
-                          updateFeature(index, "title", event.target.value)
+                          updateFeature(
+                            index,
+                            "title",
+                            event.target.value
+                          )
                         }
                         placeholder="e.g. Endless Cosmic Journey"
                         className={inputClass}
                       />
                     </label>
 
-                    <label className="sm:col-span-2">
-                      <span className={labelClass}>
+                    <label className="block sm:col-span-2">
+                      <HelpLabel text="Describe what this feature does and why it is useful, interesting, or distinctive to the project.">
                         Feature Description
-                      </span>
+                      </HelpLabel>
 
                       <textarea
                         rows={2}
@@ -1349,6 +1519,7 @@ export default function PortfolioProjectManager({
               ))}
             </section>
 
+            {/* APPEARANCE */}
             <section className={sectionClass}>
               <div>
                 <h4 className="font-semibold text-[#F0CA77]">
@@ -1360,15 +1531,18 @@ export default function PortfolioProjectManager({
                 </p>
               </div>
 
-              <label>
-                <span className={labelClass}>
+              <label className="block">
+                <HelpLabel text="Enter Tailwind CSS gradient utility classes to control the project's gradient appearance. For example: from-[#3B4895] to-[#DE8A61].">
                   Tailwind Gradient Classes
-                </span>
+                </HelpLabel>
 
                 <input
                   value={content.gradient}
                   onChange={(event) =>
-                    updateContent("gradient", event.target.value)
+                    updateContent(
+                      "gradient",
+                      event.target.value
+                    )
                   }
                   placeholder="from-[#3B4895] to-[#DE8A61]"
                   className={inputClass}
@@ -1380,6 +1554,7 @@ export default function PortfolioProjectManager({
               </label>
             </section>
 
+            {/* CLOSING SECTION */}
             <section className={sectionClass}>
               <div>
                 <h4 className="font-semibold text-[#F0CA77]">
@@ -1392,39 +1567,54 @@ export default function PortfolioProjectManager({
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                <label>
-                  <span className={labelClass}>Closing Prompt</span>
+                <label className="block">
+                  <HelpLabel text="An optional final question or call-to-action displayed at the end of the project details.">
+                    Closing Prompt
+                  </HelpLabel>
 
                   <input
                     value={content.closing.prompt}
                     onChange={(event) =>
-                      updateClosing("prompt", event.target.value)
+                      updateClosing(
+                        "prompt",
+                        event.target.value
+                      )
                     }
                     placeholder="e.g. Can you survive the infinite void?"
                     className={inputClass}
                   />
                 </label>
 
-                <label>
-                  <span className={labelClass}>Closing Subline</span>
+                <label className="block">
+                  <HelpLabel text="An optional supporting sentence that adds context to the closing prompt.">
+                    Closing Subline
+                  </HelpLabel>
 
                   <input
                     value={content.closing.subline}
                     onChange={(event) =>
-                      updateClosing("subline", event.target.value)
+                      updateClosing(
+                        "subline",
+                        event.target.value
+                      )
                     }
                     placeholder="A supporting closing message."
                     className={inputClass}
                   />
                 </label>
 
-                <label>
-                  <span className={labelClass}>Closing Brand</span>
+                <label className="block">
+                  <HelpLabel text="An optional project or product name displayed as the closing brand in the final section.">
+                    Closing Brand
+                  </HelpLabel>
 
                   <input
                     value={content.closing.brand}
                     onChange={(event) =>
-                      updateClosing("brand", event.target.value)
+                      updateClosing(
+                        "brand",
+                        event.target.value
+                      )
                     }
                     placeholder="e.g. Cosmic Shunner"
                     className={inputClass}
@@ -1434,6 +1624,7 @@ export default function PortfolioProjectManager({
             </section>
           </>
         ) : (
+          /* ADVANCED JSON EDITOR */
           <section className={sectionClass}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -1449,7 +1640,7 @@ export default function PortfolioProjectManager({
               <button
                 type="button"
                 onClick={returnToVisualEditor}
-                className="rounded-lg border border-white/15 px-4 py-2 text-xs text-[#C5BFD0] transition hover:border-[#F0CA77] hover:text-[#F0CA77]"
+                className="self-start rounded-lg border border-white/15 px-4 py-2 text-xs text-[#C5BFD0] transition hover:border-[#F0CA77] hover:text-[#F0CA77]"
               >
                 <span aria-hidden="true" className="mr-1.5">
                   ↩
@@ -1470,11 +1661,14 @@ export default function PortfolioProjectManager({
             />
 
             {jsonError && (
-              <p className="text-sm text-red-300">{jsonError}</p>
+              <p className="text-sm text-red-300">
+                {jsonError}
+              </p>
             )}
           </section>
         )}
 
+        {/* ADVANCED EDITOR TOGGLE */}
         {!advancedMode && (
           <div className="flex flex-col gap-2">
             <button
@@ -1494,27 +1688,35 @@ export default function PortfolioProjectManager({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-3 border-t border-white/10 pt-5">
-          <PendingSubmitButton
-            pendingText="Saving..."
-            className="rounded-lg bg-[#DE8A61] px-5 py-3 text-sm font-semibold text-[#15162D] transition hover:bg-[#F0CA77]"
-          >
-            <span aria-hidden="true" className="mr-2">
-              ✓
-            </span>
-            Save Project Changes
-          </PendingSubmitButton>
+        {/* FORM FOOTER */}
+        <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs leading-relaxed text-[#8F8AA3]">
+            Your changes will update this project&apos;s portfolio content.
+            Generated project identifiers are maintained automatically.
+          </p>
 
-          <button
-            type="button"
-            onClick={closeEditor}
-            className="rounded-lg border border-white/15 px-5 py-3 text-sm text-[#C5BFD0] transition hover:border-white/40 hover:text-[#FFFDF8]"
-          >
-            <span aria-hidden="true" className="mr-2">
-              ×
-            </span>
-            Cancel
-          </button>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <PendingSubmitButton
+              pendingText="Saving..."
+              className="rounded-lg bg-[#DE8A61] px-5 py-3 text-sm font-semibold text-[#15162D] transition hover:bg-[#F0CA77]"
+            >
+              <span aria-hidden="true" className="mr-2">
+                ✓
+              </span>
+              Save Project Changes
+            </PendingSubmitButton>
+
+            <button
+              type="button"
+              onClick={closeEditor}
+              className="rounded-lg border border-white/15 px-5 py-3 text-sm text-[#C5BFD0] transition hover:border-white/40 hover:text-[#FFFDF8]"
+            >
+              <span aria-hidden="true" className="mr-2">
+                ×
+              </span>
+              Cancel
+            </button>
+          </div>
         </div>
       </form>
     );
@@ -1524,9 +1726,11 @@ export default function PortfolioProjectManager({
     <div className="space-y-5">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h3 className="font-ethnocentric text-xs text-[#F0CA77]">
-            Projects
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-ethnocentric text-xs text-[#F0CA77]">
+              Projects
+            </h3>
+          </div>
 
           <p className="mt-2 break-words text-xs leading-relaxed text-[#C5BFD0]">
             Manage the projects belonging to {category.name}. Drag projects
@@ -1537,7 +1741,9 @@ export default function PortfolioProjectManager({
 
         <span className="shrink-0 self-start rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-[#C5BFD0] sm:ml-4">
           {orderedProjects.length}{" "}
-          {orderedProjects.length === 1 ? "project" : "projects"}
+          {orderedProjects.length === 1
+            ? "project"
+            : "projects"}
         </span>
       </div>
 
@@ -1554,7 +1760,10 @@ export default function PortfolioProjectManager({
       ) : (
         <div className="space-y-3">
           {isReordering && (
-            <p className="text-xs text-[#F0CA77]" aria-live="polite">
+            <p
+              className="text-xs text-[#F0CA77]"
+              aria-live="polite"
+            >
               Saving project order...
             </p>
           )}
@@ -1566,7 +1775,9 @@ export default function PortfolioProjectManager({
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={orderedProjects.map((project) => project.id)}
+              items={orderedProjects.map(
+                (project) => project.id
+              )}
               strategy={verticalListSortingStrategy}
             >
               {orderedProjects.map((project) => (

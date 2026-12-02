@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 import {
@@ -6,6 +5,7 @@ import {
   getAdminServiceContentBlocks,
 } from "@/lib/admin-services";
 import ServiceManager from "@/components/admin/ServiceManager";
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 
 type ServicesPageProps = {
   searchParams: Promise<{
@@ -76,9 +76,13 @@ export default async function AdminServicesPage({
         </div>
 
         <header className="mb-10">
-          <h1 className="font-ethnocentric text-xl text-[#F0CA77] sm:text-2xl">
-            Services Management
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-ethnocentric text-xl text-[#F0CA77] sm:text-2xl">
+              Services Management
+            </h1>
+
+            <AdminHelpTooltip text="Manage the service categories and individual services displayed on your public Services page. You can create, edit, reorder, publish, unpublish, and delete services, as well as manage additional content blocks." />
+          </div>
 
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#C5BFD0]">
             Manage your service categories, organize individual services,
@@ -99,54 +103,82 @@ export default async function AdminServicesPage({
         )}
 
         <section className="mb-10">
-          <h2 className="mb-5 font-ethnocentric text-sm text-[#FFFDF8]">
-            Services Overview
-          </h2>
+          <div className="mb-5 flex items-center gap-2">
+            <h2 className="font-ethnocentric text-sm text-[#FFFDF8]">
+              Services Overview
+            </h2>
+
+            <AdminHelpTooltip text="A summary of your service categories, individual services, unpublished content, and additional content blocks. These figures reflect the current records in your database." />
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Total Categories
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Total Categories
+                </p>
+
+                <AdminHelpTooltip text="The total number of service categories, including both published and unpublished categories." />
+              </div>
+
               <p className="mt-3 font-ethnocentric text-3xl text-[#F0CA77]">
                 {sections.length}
               </p>
+
               <p className="mt-2 text-xs text-[#C5BFD0]">
                 {publishedSections} published
               </p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Total Services
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Total Services
+                </p>
+
+                <AdminHelpTooltip text="The total number of individual services across all categories, including both published and unpublished services." />
+              </div>
+
               <p className="mt-3 font-ethnocentric text-3xl text-[#DE8A61]">
                 {services.length}
               </p>
+
               <p className="mt-2 text-xs text-[#C5BFD0]">
                 {publishedServices} published
               </p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Draft Services
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Draft Services
+                </p>
+
+                <AdminHelpTooltip text="Counts every unpublished individual service and every unpublished category. Each unpublished category counts as one draft, even if it contains no services." />
+              </div>
+
               <p className="mt-3 font-ethnocentric text-3xl text-[#C59DD3]">
                 {draftServices}
               </p>
+
               <p className="mt-2 text-xs text-[#C5BFD0]">
                 Includes unpublished categories and services
               </p>
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-[#15162D]/80 p-6 backdrop-blur-xl">
-              <p className="text-sm text-[#C5BFD0]">
-                Total Content
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm text-[#C5BFD0]">
+                  Total Content
+                </p>
+
+                <AdminHelpTooltip text="The total number of additional content blocks assigned to service categories. These blocks let you add supplementary content beyond the individual service listings." />
+              </div>
+
               <p className="mt-3 font-ethnocentric text-3xl text-[#3B4895]">
                 {contentBlocks.length}
               </p>
+
               <p className="mt-2 text-xs text-[#C5BFD0]">
                 Additional content blocks
               </p>

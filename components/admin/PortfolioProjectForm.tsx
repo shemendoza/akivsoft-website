@@ -1,11 +1,14 @@
 
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 import { createPortfolioProject } from "@/app/akiv-base/admin/portfolio/actions";
 import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 import { Check } from "lucide-react";
+
 type Feature = {
   icon: string;
   title: string;
@@ -185,13 +188,29 @@ const DEFAULT_CONTENT: ProjectContent = {
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-[#0D1023] px-4 py-3 text-sm text-[#FFFDF8] outline-none transition placeholder:text-[#77738B] focus:border-[#F0CA77]";
 
-const labelClass = "mb-2 block text-sm text-[#FFFDF8]";
-
 const sectionClass =
   "space-y-5 rounded-xl border border-white/10 bg-[#0D1023]/50 p-5";
 
-const checkboxClass =
-  "h-4 w-4 shrink-0 accent-[#DE8A61]";
+const checkboxClass = "h-4 w-4 shrink-0 accent-[#DE8A61]";
+
+function HelpLabel({
+  htmlFor,
+  children,
+  text,
+}: {
+  htmlFor?: string;
+  children: ReactNode;
+  text: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center gap-2">
+      <label htmlFor={htmlFor} className="text-sm text-[#FFFDF8]">
+        {children}
+      </label>
+      <AdminHelpTooltip text={text} />
+    </div>
+  );
+}
 
 function splitLines(value: string) {
   return value
@@ -212,7 +231,6 @@ function normalizeSlug(value: string) {
 
 export default function PortfolioProjectForm({
   categoryId,
-  categoryName,
   onCancel,
 }: PortfolioProjectFormProps) {
   const [content, setContent] = useState<ProjectContent>(DEFAULT_CONTENT);
@@ -317,17 +335,16 @@ export default function PortfolioProjectForm({
           <h4 className="font-semibold text-[#F0CA77]">
             Basic Information
           </h4>
-
-          <p className="mt-1 text-xs text-[#8F8AA3]">
-            Project numbers and URL identifiers are generated automatically.
-          </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="title" className={labelClass}>
+            <HelpLabel
+              htmlFor="title"
+              text="Enter the project's public-facing name. It is also used to generate the URL slug and Details ID automatically."
+            >
               Project Title <span className="text-[#DE8A61]">*</span>
-            </label>
+            </HelpLabel>
 
             <input
               id="title"
@@ -342,51 +359,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <span className={labelClass}>Portfolio Category</span>
-
-            <div className={`${inputClass} flex items-center`}>
-              {categoryName}
-            </div>
-          </div>
-
-          <div className="sm:col-span-2 rounded-xl border border-white/10 bg-[#15162D]/70 p-4">
-            <p className="text-xs font-semibold text-[#F0CA77]">
-              Automatically Generated Identifiers
-            </p>
-
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <div>
-                <span className="block text-xs text-[#8F8AA3]">
-                  URL Slug
-                </span>
-
-                <p className="mt-1 break-all text-sm text-[#FFFDF8]">
-                  {generatedSlug || "Enter a project title"}
-                </p>
-              </div>
-
-              <div>
-                <span className="block text-xs text-[#8F8AA3]">
-                  Details ID
-                </span>
-
-                <p className="mt-1 break-all text-sm text-[#FFFDF8]">
-                  {generatedDetailsId || "Generated from the project title"}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs text-[#8F8AA3]">
-              The project number is assigned according to its position in the
-              selected category. These identifiers update automatically when
-              the project title changes.
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="image" className={labelClass}>
+            <HelpLabel
+              htmlFor="image"
+              text="Upload the main image that represents this project in the portfolio. Use a clear JPEG, PNG, or WebP image up to 10 MB."
+            >
               Project Image
-            </label>
+            </HelpLabel>
 
             <input
               id="image"
@@ -402,9 +380,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="short_description" className={labelClass}>
+            <HelpLabel
+              htmlFor="short_description"
+              text="Write a concise introduction for the portfolio card. Keep it focused on what the project is and what it does."
+            >
               Short Description <span className="text-[#DE8A61]">*</span>
-            </label>
+            </HelpLabel>
 
             <textarea
               id="short_description"
@@ -431,9 +412,12 @@ export default function PortfolioProjectForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="content_category" className={labelClass}>
+            <HelpLabel
+              htmlFor="content_category"
+              text="Add a short category-style label shown with the project details, such as Game Development or Mobile Application."
+            >
               Project Label
-            </label>
+            </HelpLabel>
 
             <input
               id="content_category"
@@ -447,9 +431,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="tagline" className={labelClass}>
+            <HelpLabel
+              htmlFor="tagline"
+              text="Enter a brief, memorable phrase that captures the project's identity or main appeal."
+            >
               Tagline
-            </label>
+            </HelpLabel>
 
             <input
               id="tagline"
@@ -463,9 +450,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="genre" className={labelClass}>
+            <HelpLabel
+              htmlFor="genre"
+              text="Choose the single main genre or project type that best describes this project."
+            >
               Primary Genre
-            </label>
+            </HelpLabel>
 
             <select
               id="genre"
@@ -486,9 +476,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="availability" className={labelClass}>
+            <HelpLabel
+              htmlFor="availability"
+              text="Set the project's current release or development status. This status is displayed with the project information."
+            >
               Availability
-            </label>
+            </HelpLabel>
 
             <select
               id="availability"
@@ -507,9 +500,12 @@ export default function PortfolioProjectForm({
         </div>
 
         <div>
-          <label htmlFor="description" className={labelClass}>
+          <HelpLabel
+            htmlFor="description"
+            text="Describe the project in more detail. Put each paragraph on a separate line; each line is saved as its own paragraph."
+          >
             Project Description
-          </label>
+          </HelpLabel>
 
           <textarea
             id="description"
@@ -530,7 +526,10 @@ export default function PortfolioProjectForm({
         </div>
 
         <div>
-          <span className={labelClass}>Secondary Genres</span>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="text-sm text-[#FFFDF8]">Secondary Genres</span>
+            <AdminHelpTooltip text="Select any additional genres or project types that also apply. You can choose more than one." />
+          </div>
 
           <p className="mb-3 text-xs text-[#8F8AA3]">
             Select all genres that also describe this project.
@@ -568,7 +567,10 @@ export default function PortfolioProjectForm({
         </div>
 
         <div>
-          <span className={labelClass}>Platforms</span>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="text-sm text-[#FFFDF8]">Platforms</span>
+            <AdminHelpTooltip text="Select every platform where the project is available now or is intended to run." />
+          </div>
 
           <p className="mb-3 text-xs text-[#8F8AA3]">
             Select every platform where this project is available or intended
@@ -602,9 +604,12 @@ export default function PortfolioProjectForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="builtWith" className={labelClass}>
+            <HelpLabel
+              htmlFor="builtWith"
+              text="List the main tools, engines, frameworks, languages, or technologies used to build the project. Enter one item per line."
+            >
               Built With / Technologies
-            </label>
+            </HelpLabel>
 
             <textarea
               id="builtWith"
@@ -619,9 +624,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="icon" className={labelClass}>
+            <HelpLabel
+              htmlFor="icon"
+              text="Choose the icon that best represents the project's type or purpose. This icon is used in the portfolio display."
+            >
               Display Icon
-            </label>
+            </HelpLabel>
 
             <select
               id="icon"
@@ -694,12 +702,12 @@ export default function PortfolioProjectForm({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label
+                <HelpLabel
                   htmlFor={`feature-icon-${index}`}
-                  className={labelClass}
+                  text="Choose an emoji that visually represents this individual feature."
                 >
                   Feature Icon
-                </label>
+                </HelpLabel>
 
                 <select
                   id={`feature-icon-${index}`}
@@ -718,12 +726,12 @@ export default function PortfolioProjectForm({
               </div>
 
               <div>
-                <label
+                <HelpLabel
                   htmlFor={`feature-title-${index}`}
-                  className={labelClass}
+                  text="Give this feature a short, descriptive title that makes its purpose clear."
                 >
                   Feature Title
-                </label>
+                </HelpLabel>
 
                 <input
                   id={`feature-title-${index}`}
@@ -737,12 +745,12 @@ export default function PortfolioProjectForm({
               </div>
 
               <div className="sm:col-span-2">
-                <label
+                <HelpLabel
                   htmlFor={`feature-description-${index}`}
-                  className={labelClass}
+                  text="Explain what this feature does or why it matters. Keep the description specific and easy to understand."
                 >
                   Feature Description
-                </label>
+                </HelpLabel>
 
                 <textarea
                   id={`feature-description-${index}`}
@@ -772,9 +780,12 @@ export default function PortfolioProjectForm({
         </div>
 
         <div>
-          <label htmlFor="gradient" className={labelClass}>
+          <HelpLabel
+            htmlFor="gradient"
+            text="Enter Tailwind gradient utility classes for this project's portfolio styling. For example: from-[#3B4895] to-[#DE8A61]."
+          >
             Tailwind Gradient Classes
-          </label>
+          </HelpLabel>
 
           <input
             id="gradient"
@@ -805,9 +816,12 @@ export default function PortfolioProjectForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="closing-prompt" className={labelClass}>
+            <HelpLabel
+              htmlFor="closing-prompt"
+              text="Add the main closing question or call-to-action shown at the end of the project details. This field is optional."
+            >
               Closing Prompt
-            </label>
+            </HelpLabel>
 
             <input
               id="closing-prompt"
@@ -821,9 +835,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="closing-subline" className={labelClass}>
+            <HelpLabel
+              htmlFor="closing-subline"
+              text="Add a short supporting sentence beneath the closing prompt. This field is optional."
+            >
               Closing Subline
-            </label>
+            </HelpLabel>
 
             <input
               id="closing-subline"
@@ -837,9 +854,12 @@ export default function PortfolioProjectForm({
           </div>
 
           <div>
-            <label htmlFor="closing-brand" className={labelClass}>
+            <HelpLabel
+              htmlFor="closing-brand"
+              text="Enter the project or brand name to feature in the closing section. This field is optional."
+            >
               Closing Brand
-            </label>
+            </HelpLabel>
 
             <input
               id="closing-brand"
@@ -888,8 +908,8 @@ export default function PortfolioProjectForm({
             pendingText="Creating..."
             disabled={!categoryId}
             className="inline-flex items-center gap-2 rounded-lg bg-[#DE8A61] px-5 py-3 text-sm font-semibold text-[#15162D] transition hover:bg-[#F0CA77] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Check size={15} />
+          >
+            <Check size={15} />
             Create Project
           </PendingSubmitButton>
         </div>

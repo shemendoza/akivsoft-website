@@ -1,5 +1,7 @@
+
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import AdminNavigationLoader from "@/components/admin/AdminNavigationLoader";
 import "./globals.css";
 
 const ethnocentric = localFont({
@@ -25,7 +27,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={ethnocentric.variable}>
-      <body>{children}</body>
+      <body>
+        <AdminNavigationLoader />
+        {children}
+      </body>
     </html>
   );
 }

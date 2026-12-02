@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 import ServiceContentBlockManager from "@/components/admin/ServiceContentBlockManager";
 import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
 
@@ -155,7 +155,20 @@ const EMPTY_SERVICE_FORM: ServiceFormState = {
   accent: "blue",
   tags: "",
 };
-
+function HelpLabel({
+  children,
+  text,
+}: {
+  children: ReactNode;
+  text: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center gap-2">
+      <span className="text-sm text-[#C5BFD0]">{children}</span>
+      <AdminHelpTooltip text={text} />
+    </div>
+  );
+}
 const ICON_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "Gamepad2", label: "Gamepad", icon: Gamepad2 },
   { value: "Lightbulb", label: "Lightbulb", icon: Lightbulb },
@@ -652,45 +665,51 @@ function ServiceEditorForm({
       </div>
 
       <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
-        <label className="block min-w-0 sm:col-span-2">
-          <span className="text-sm text-[#C5BFD0]">Service Title *</span>
-          <input
-            required
-            name="title"
-            value={serviceForm.title}
-            onChange={(event) =>
-              setServiceForm((current) => ({
-                ...current,
-                title: event.target.value,
-              }))
-            }
-            className="mt-2 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-            placeholder="2D & 3D Game Development"
-          />
-        </label>
+        <div className="block min-w-0 sm:col-span-2">
+  <HelpLabel text="Enter the name of the service as it should appear on the website. Keep it concise and descriptive.">
+    Service Title *
+  </HelpLabel>
+  <input
+    required
+    name="title"
+    value={serviceForm.title}
+    onChange={(event) =>
+      setServiceForm((current) => ({
+        ...current,
+        title: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+    placeholder="2D & 3D Game Development"
+  />
+</div>
 
-        <label className="block min-w-0 sm:col-span-2">
-          <span className="text-sm text-[#C5BFD0]">Description *</span>
-          <textarea
-            required
-            name="description"
-            rows={4}
-            value={serviceForm.description}
-            onChange={(event) =>
-              setServiceForm((current) => ({
-                ...current,
-                description: event.target.value,
-              }))
-            }
-            className="mt-2 box-border w-full min-w-0 resize-y rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-            placeholder="Describe this service."
-          />
-        </label>
+        <div className="block min-w-0 sm:col-span-2">
+  <HelpLabel text="Describe what this service offers, its purpose, and the value it provides to clients.">
+    Description *
+  </HelpLabel>
+  <textarea
+    required
+    name="description"
+    rows={4}
+    value={serviceForm.description}
+    onChange={(event) =>
+      setServiceForm((current) => ({
+        ...current,
+        description: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 resize-y rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+    placeholder="Describe this service."
+  />
+</div>
 
         <div className="relative min-w-0">
-          <span className="text-sm text-[#C5BFD0]">Feature Icon</span>
+          <HelpLabel text="Choose the Lucide icon that best represents this service. The selected icon appears alongside the service on the website.">
+    Feature Icon
+  </HelpLabel>
 
-          <input type="hidden" name="icon" value={serviceForm.icon} />
+  <input type="hidden" name="icon" value={serviceForm.icon} />
 
           <button
             type="button"
@@ -766,45 +785,49 @@ function ServiceEditorForm({
           )}
         </div>
 
-        <label className="block min-w-0">
-          <span className="text-sm text-[#C5BFD0]">Accent Color</span>
-          <select
-            name="accent"
-            value={serviceForm.accent}
-            onChange={(event) =>
-              setServiceForm((current) => ({
-                ...current,
-                accent: event.target.value,
-              }))
-            }
-            className="mt-2 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-          >
-            {ACCENT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="block min-w-0">
+  <HelpLabel text="Choose the accent color used for this service's visual styling on the website.">
+    Accent Color
+  </HelpLabel>
+  <select
+    name="accent"
+    value={serviceForm.accent}
+    onChange={(event) =>
+      setServiceForm((current) => ({
+        ...current,
+        accent: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+  >
+    {ACCENT_OPTIONS.map((option) => (
+      <option key={option.value} value={option.value}>
+        {option.label}
+      </option>
+    ))}
+  </select>
+</div>
 
-        <label className="block min-w-0 sm:col-span-2">
-          <span className="text-sm text-[#C5BFD0]">Tags</span>
-          <input
-            name="tags"
-            value={serviceForm.tags}
-            onChange={(event) =>
-              setServiceForm((current) => ({
-                ...current,
-                tags: event.target.value,
-              }))
-            }
-            className="mt-2 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-            placeholder="2D, 3D, Mobile, PC"
-          />
-          <span className="mt-2 block text-xs text-[#C5BFD0]/70">
-            Separate each tag with a comma.
-          </span>
-        </label>
+        <div className="block min-w-0 sm:col-span-2">
+  <HelpLabel text="Enter short keywords or technologies associated with this service. Separate multiple tags with commas.">
+    Tags
+  </HelpLabel>
+  <input
+    name="tags"
+    value={serviceForm.tags}
+    onChange={(event) =>
+      setServiceForm((current) => ({
+        ...current,
+        tags: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+    placeholder="2D, 3D, Mobile, PC"
+  />
+  <span className="mt-2 block text-xs text-[#C5BFD0]/70">
+    Separate each tag with a comma.
+  </span>
+</div>
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-white/10 pt-5">
@@ -1112,42 +1135,43 @@ export default function ServiceManager({
             {isAddingSection ? "New Category" : "Edit Category"}
           </h3>
 
-          <label className="block min-w-0">
-            <span className="text-sm text-[#C5BFD0]">Category Title *</span>
-            <input
-              required
-              name="title"
-              value={sectionForm.title}
-              onChange={(event) =>
-                setSectionForm((current) => ({
-                  ...current,
-                  title: event.target.value,
-                }))
-              }
-              className="mt-2 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-              placeholder="Game Development Services"
-            />
-          </label>
+      <div className="block min-w-0">
+  <HelpLabel text="Enter the category name displayed as the heading for this group of services. Use a clear title such as Game Development Services or Other Development Services.">
+    Category Title *
+  </HelpLabel>
+  <input
+    required
+    name="title"
+    value={sectionForm.title}
+    onChange={(event) =>
+      setSectionForm((current) => ({
+        ...current,
+        title: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+    placeholder="Game Development Services"
+  />
+</div>
 
-          <label className="block min-w-0">
-            <span className="text-sm text-[#C5BFD0]">
-              Category Description
-            </span>
-            <textarea
-              name="description"
-              rows={3}
-              value={sectionForm.description}
-              onChange={(event) =>
-                setSectionForm((current) => ({
-                  ...current,
-                  description: event.target.value,
-                }))
-              }
-              className="mt-2 box-border w-full min-w-0 resize-y rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
-              placeholder="Describe this group of services."
-            />
-          </label>
-
+        <div className="block min-w-0">
+  <HelpLabel text="Write a short description explaining the group of services in this category. This description appears beneath the category title.">
+    Category Description
+  </HelpLabel>
+  <textarea
+    name="description"
+    rows={3}
+    value={sectionForm.description}
+    onChange={(event) =>
+      setSectionForm((current) => ({
+        ...current,
+        description: event.target.value,
+      }))
+    }
+    className="mt-0 box-border w-full min-w-0 resize-y rounded-lg border border-white/10 bg-[#15162D] px-4 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#F0CA77]"
+    placeholder="Describe this group of services."
+  />
+</div>
           <div className="flex min-w-0 flex-wrap gap-3">
             <PendingSubmitButton
               pendingText={isAddingSection ? "Creating..." : "Saving..."}

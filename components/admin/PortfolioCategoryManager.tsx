@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -33,10 +32,10 @@ import {
 
 import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
 import PortfolioProjectManager from "@/components/admin/PortfolioProjectManager";
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 
 import {
   Plus,
-  Pencil,
   Trash2,
   Eye,
   EyeOff,
@@ -306,18 +305,22 @@ export default function PortfolioCategoryManager({
       {/* Category Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="font-ethnocentric text-lg text-[#F0CA77]">
-            Portfolio Categories
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-ethnocentric text-lg text-[#F0CA77]">
+              Portfolio Categories
+            </h2>
+          </div>
 
           <p className="mt-2 text-sm text-[#C5BFD0]">
             Create and manage portfolio sections and their projects.
           </p>
 
-          <p className="mt-2 text-xs text-[#C5BFD0]/70">
-            Drag categories to change their display order. You can also
-            minimize categories without affecting their position.
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <p className="text-xs text-[#C5BFD0]/70">
+              Drag categories to change their display order. You can also
+              minimize categories without affecting their position.
+            </p>
+          </div>
         </div>
 
         {!isAdding && !editingId && (
@@ -359,14 +362,19 @@ export default function PortfolioCategoryManager({
             value={nextDisplayOrder}
           />
 
-          <h3 className="font-ethnocentric text-sm text-[#FFFDF8]">
-            {isAdding ? "New Category" : "Edit Category"}
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-ethnocentric text-sm text-[#FFFDF8]">
+              {isAdding ? "New Category" : "Edit Category"}
+            </h3>
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block">
-              <span className="text-sm text-[#C5BFD0]">
+              <span className="flex flex-wrap items-center gap-2 text-sm text-[#C5BFD0]">
                 Category Name *
+
+                  <AdminHelpTooltip text="The name identifies this category in the Admin and is used as the heading for its section on the public Portfolio page. The URL slug is generated from this name automatically." />
+               
               </span>
 
               <input
@@ -382,8 +390,12 @@ export default function PortfolioCategoryManager({
             </label>
 
             <label className="block sm:col-span-2">
-              <span className="text-sm text-[#C5BFD0]">
+              <span className="flex flex-wrap items-center gap-2 text-sm text-[#C5BFD0]">
                 Section Description *
+
+                {isAdding && (
+                  <AdminHelpTooltip text="A short description displayed beneath the category heading on the public Portfolio page. Use it to explain what visitors can expect to find in this section." />
+                )}
               </span>
 
               <textarea
@@ -526,11 +538,12 @@ export default function PortfolioCategoryManager({
                             type="button"
                             onClick={() => startEditing(category)}
                             disabled={isAdding || Boolean(editingId)}
-                           className="rounded-lg border border-white/15 px-3 py-2 text-xs text-[#FFFDF8] transition hover:border-white/40 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <span aria-hidden="true" className="mr-1.5">
-                ✎
-              </span>
+                            title="Edit category details"
+                            className="rounded-lg border border-white/15 px-3 py-2 text-xs text-[#FFFDF8] transition hover:border-white/40 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <span aria-hidden="true" className="mr-1.5">
+                              ✎
+                            </span>
                             Edit
                           </button>
 
@@ -594,6 +607,12 @@ export default function PortfolioCategoryManager({
                                 Delete
                               </PendingSubmitButton>
                             </span>
+
+                            {projectCount > 0 && (
+                              <span className="sr-only">
+                                This category cannot be deleted while it contains projects.
+                              </span>
+                            )}
                           </form>
                         </div>
                       </div>

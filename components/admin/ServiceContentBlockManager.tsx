@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   Plus,
   Trash2,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 
 import PendingSubmitButton from "@/components/admin/PendingSubmitButton";
+import AdminHelpTooltip from "@/components/admin/AdminHelpTooltip";
 
 import {
   createServiceContentBlock,
@@ -42,6 +44,21 @@ type FeatureItem = {
 
 function emptyFeatureItem(): FeatureItem {
   return { title: "", description: "" };
+}
+
+function HelpLabel({
+  children,
+  text,
+}: {
+  children: ReactNode;
+  text: string;
+}) {
+  return (
+    <div className="mb-2 flex items-center gap-2">
+      <span className="text-sm text-[#FFFDF8]">{children}</span>
+      <AdminHelpTooltip text={text} />
+    </div>
+  );
 }
 
 export default function ServiceContentBlockManager({
@@ -290,102 +307,118 @@ export default function ServiceContentBlockManager({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm text-[#C5BFD0]">
-            Block Type
+          <div>
+            <HelpLabel text="Choose how this content block displays its information. List Block displays a simple list of items, while Feature Block displays items with individual titles and descriptions.">
+              Block Type
+            </HelpLabel>
             <select
               value={blockType}
               onChange={(event) =>
                 changeBlockType(event.target.value as "list" | "feature")
               }
-              className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+              className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
             >
               <option value="list">List Block</option>
               <option value="feature">Feature Block</option>
             </select>
-          </label>
+          </div>
 
-          <label className="block text-sm text-[#C5BFD0]">
-            Layout Position
+          <div>
+            <HelpLabel text="Choose whether this content block should appear on the left or right side of its section layout.">
+              Layout Position
+            </HelpLabel>
             <select
               value={position}
               onChange={(event) =>
                 setPosition(event.target.value as "left" | "right")
               }
-              className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+              className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
             >
               <option value="left">Left</option>
               <option value="right">Right</option>
             </select>
-          </label>
+          </div>
         </div>
 
-        <label className="block text-sm text-[#C5BFD0]">
-          Eyebrow Label (optional)
+        <div>
+          <HelpLabel text="An optional short label displayed above the main heading. Use it to identify the topic or category of this content block, such as Game genres.">
+            Eyebrow Label (optional)
+          </HelpLabel>
           <input
             value={eyebrow}
             onChange={(event) => setEyebrow(event.target.value)}
             placeholder="e.g. Game genres"
-            className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+            className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
           />
-        </label>
+        </div>
 
-        <label className="block text-sm text-[#C5BFD0]">
-          Heading
+        <div>
+          <HelpLabel text="The main heading displayed for this content block. This field is required and should clearly introduce the information below it.">
+            Heading
+          </HelpLabel>
           <input
             required
             value={heading}
             onChange={(event) => setHeading(event.target.value)}
             placeholder="Enter the main heading"
-            className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+            className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
           />
-        </label>
+        </div>
 
-        <label className="block text-sm text-[#C5BFD0]">
-          Gradient Text (optional)
+        <div>
+          <HelpLabel text="Enter the exact word or phrase from the heading that should receive the gradient text styling. Leave blank if the entire heading should remain plain white.">
+            Gradient Text (optional)
+          </HelpLabel>
           <input
             value={gradientText}
             onChange={(event) => setGradientText(event.target.value)}
             placeholder="e.g. player."
-            className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+            className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
           />
           <span className="mt-2 block text-xs text-[#8F899F]">
             Enter the exact word or phrase from the heading that should use
             the gradient. Leave blank for a plain white heading.
           </span>
-        </label>
+        </div>
 
         {blockType === "list" && (
-          <label className="block text-sm text-[#C5BFD0]">
-            List Card Heading
+          <div>
+            <HelpLabel text="The heading displayed above the list items inside the list card. This field is required when using a List Block.">
+              List Card Heading
+            </HelpLabel>
             <input
               required
               value={itemsHeading}
               onChange={(event) => setItemsHeading(event.target.value)}
               placeholder="e.g. Explore the possibilities"
-              className="mt-2 w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+              className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
             />
-
             <span className="mt-2 block text-xs text-[#8F899F]">
               This heading appears above the list items inside the card.
             </span>
-          </label>
+          </div>
         )}
 
-        <label className="block text-sm text-[#C5BFD0]">
-          Intro Description
+        <div>
+          <HelpLabel text="Write a short introductory paragraph that explains or provides context for the content block. This field is optional.">
+            Intro Description
+          </HelpLabel>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={3}
             placeholder="Write a short introduction..."
-            className="mt-2 w-full resize-y rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+            className="w-full resize-y rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
           />
-        </label>
+        </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold text-[#F0CA77]">
-            Block Items
-          </p>
+          <div className="mb-3 flex items-center gap-2">
+            <p className="text-sm font-semibold text-[#F0CA77]">
+              Block Items
+            </p>
+            <AdminHelpTooltip text="Manage the individual entries displayed inside this content block. List Blocks contain simple text entries. Feature Blocks contain a title and description for each entry. You can reorder or remove existing entries before saving." />
+          </div>
 
           {blockType === "list" ? (
             <div className="space-y-3">
@@ -433,28 +466,33 @@ export default function ServiceContentBlockManager({
                 </div>
               ))}
 
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  value={newListItem}
-                  onChange={(event) => setNewListItem(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      addListItem();
-                    }
-                  }}
-                  placeholder="Add a list item"
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
-                />
+              <div>
+                <HelpLabel text="Enter one item to display in the list card. Click Add Item to add it to the list. Any non-empty text still in this field will also be included automatically when you save the form.">
+                  New List Item
+                </HelpLabel>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={newListItem}
+                    onChange={(event) => setNewListItem(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        addListItem();
+                      }
+                    }}
+                    placeholder="Add a list item"
+                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+                  />
 
-                <button
-                  type="button"
-                  onClick={addListItem}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DE8A61]/40 px-4 py-3 text-sm text-[#F0CA77] transition hover:bg-[#DE8A61]/10"
-                >
-                  <Plus size={15} />
-                  Add Item
-                </button>
+                  <button
+                    type="button"
+                    onClick={addListItem}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DE8A61]/40 px-4 py-3 text-sm text-[#F0CA77] transition hover:bg-[#DE8A61]/10"
+                  >
+                    <Plus size={15} />
+                    Add Item
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
@@ -514,30 +552,40 @@ export default function ServiceContentBlockManager({
                   Add a feature item
                 </p>
 
-                <input
-                  value={newFeatureItem.title}
-                  onChange={(event) =>
-                    setNewFeatureItem((current) => ({
-                      ...current,
-                      title: event.target.value,
-                    }))
-                  }
-                  placeholder="Title"
-                  className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
-                />
+                <div>
+                  <HelpLabel text="Enter the title of this feature. It will be displayed as the feature item's heading.">
+                    Feature Title
+                  </HelpLabel>
+                  <input
+                    value={newFeatureItem.title}
+                    onChange={(event) =>
+                      setNewFeatureItem((current) => ({
+                        ...current,
+                        title: event.target.value,
+                      }))
+                    }
+                    placeholder="Title"
+                    className="w-full rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+                  />
+                </div>
 
-                <textarea
-                  value={newFeatureItem.description}
-                  onChange={(event) =>
-                    setNewFeatureItem((current) => ({
-                      ...current,
-                      description: event.target.value,
-                    }))
-                  }
-                  rows={2}
-                  placeholder="Description"
-                  className="w-full resize-y rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
-                />
+                <div>
+                  <HelpLabel text="Describe this feature in a few sentences. Both the title and description are required before the feature can be added. Any completed title and description still in these fields will also be included automatically when you save the form.">
+                    Feature Description
+                  </HelpLabel>
+                  <textarea
+                    value={newFeatureItem.description}
+                    onChange={(event) =>
+                      setNewFeatureItem((current) => ({
+                        ...current,
+                        description: event.target.value,
+                      }))
+                    }
+                    rows={2}
+                    placeholder="Description"
+                    className="w-full resize-y rounded-lg border border-white/10 bg-[#15162D] px-3 py-3 text-sm text-[#FFFDF8] outline-none focus:border-[#DE8A61]"
+                  />
+                </div>
 
                 <button
                   type="button"
